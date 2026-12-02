@@ -1,0 +1,165 @@
+:root { --paper: #fbfaf8; --ink: #141212; --wine: #8d1520; --tan: #a97a4d; --grey: #d9d6d2; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: 'Golos Text', 'Segoe UI', sans-serif; color: var(--ink); background: radial-gradient(circle at 50% 35%, #4a4039, #26201d 80%); }
+#app { height: 100%; display: flex; flex-direction: column; }
+
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: pan-y pinch-zoom; user-select: none; cursor: grab; }
+.editing #stage { cursor: default; user-select: auto; }
+#book { position: absolute; left: 50%; top: 50%; width: 1200px; height: 820px; perspective: 4200px; }
+.slot { position: absolute; top: 0; width: 600px; height: 820px; }
+.slot.left { left: 0; }
+.slot.right { left: 600px; }
+.slot:not(:empty) { box-shadow: 0 22px 44px rgba(0,0,0,.45), 0 3px 8px rgba(0,0,0,.35); }
+.slot::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--cast, 0) * .45); z-index: 20; }
+.slot.left::after { background: linear-gradient(to left, #000, transparent 80%); }
+.slot.right::after { background: linear-gradient(to right, #000, transparent 80%); }
+#leaf { position: absolute; left: 600px; top: 0; width: 600px; height: 820px; transform-origin: left center; transform-style: preserve-3d; z-index: 30; will-change: transform; }
+#leaf[hidden] { display: none; }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--paper); }
+.face.back { transform: rotateY(180deg); }
+.face::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: var(--bend, 0); z-index: 20; }
+.face.front::after { background: linear-gradient(to right, rgba(0,0,0,.25), transparent 18%, rgba(255,255,255,.28) 62%, rgba(0,0,0,.2)); }
+.face.back::after { background: linear-gradient(to left, rgba(0,0,0,.25), transparent 18%, rgba(255,255,255,.24) 62%, rgba(0,0,0,.18)); }
+#store { position: fixed; left: -10000px; top: 0; visibility: hidden; }
+
+.page { position: relative; width: 600px; height: 820px; overflow: hidden; background: var(--paper); }
+.page.dark-page { background: #100e0e; }
+.page.dark-page .run { color: #f6f2ec; }
+.page::after { content: ''; position: absolute; top: 0; bottom: 0; width: 44px; pointer-events: none; z-index: 15; }
+.page.is-left::after { right: 0; background: linear-gradient(to left, rgba(0,0,0,.18), rgba(0,0,0,.04) 40%, transparent); }
+.page.is-right::after { left: 0; background: linear-gradient(to right, rgba(0,0,0,.16), rgba(255,255,255,.1) 40%, transparent); }
+#book.single .page::after { left: 0; right: auto; width: 26px; background: linear-gradient(to right, rgba(0,0,0,.15), transparent); }
+
+/* ───── элементы ───── */
+.el { position: absolute; }
+.content { width: 100%; height: 100%; overflow: hidden; }
+.el.text .content { white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.2; outline: none; }
+.el.center .content { text-align: center; }
+.el.right .content { text-align: right; }
+.el.justify .content { text-align: justify; hyphens: auto; }
+.el.wine .content { color: var(--wine); }
+.el.tan .content { color: var(--tan); }
+.el.light .content { color: #f6f2ec; }
+
+.run .content { font-size: 12px; letter-spacing: .02em; line-height: 1.35; }
+.run.big .content { font-size: 18px; line-height: 1.6; }
+.body .content { font-size: 19px; line-height: 1.5; }
+.body.small .content { font-size: 16px; line-height: 1.4; }
+.qa .content { font-size: 16px; line-height: 1.32; }
+.qa b { font-weight: 700; }
+
+.vogue .content { font: 800 168px/1.1 'Bodoni Moda', 'Playfair Display', Didot, serif; letter-spacing: -.035em; white-space: nowrap; font-optical-sizing: auto; font-variation-settings: 'opsz' 96; }
+.vogue.small-vogue .content { font-size: 108px; }
+.didone-light .content { font: 400 64px/1.2 'Bodoni Moda', 'Playfair Display', serif; font-variation-settings: 'opsz' 72; }
+.coverline .content { font: 600 italic 24px/1.2 'Golos Text', sans-serif; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 29px; }
+.coverline-small .content { font: 600 17px/1.4 'Bodoni Moda', serif; letter-spacing: .04em; }
+.covername .content { font: 400 66px/1.15 'Oranienbaum', 'Playfair Display', serif; text-transform: uppercase; white-space: nowrap; }
+.letters .content { font: 800 44px/.92 'Playfair Display', serif; letter-spacing: -.05em; text-transform: uppercase; }
+.edition .content { font: 400 15px/1.3 'PT Mono', monospace; letter-spacing: .06em; white-space: nowrap; }
+.news .content { font: 400 7.6px/1.28 'PT Serif', Georgia, serif; text-align: justify; column-count: 3; column-gap: 7px; padding: 8px; background: #f4f2ec; color: #222; }
+.news.torn .content { column-count: 1; clip-path: polygon(62% 0, 100% 4%, 100% 100%, 20% 96%, 34% 82%, 4% 66%, 28% 50%, 12% 34%, 48% 20%); }
+
+.grot .content { font: 800 52px/1.08 'Golos Text', sans-serif; letter-spacing: -.02em; }
+.grot.italic .content { font-style: italic; transform: skewX(-8deg); font-size: 44px; }
+.condensed .content { font: 700 58px/1.14 'Oswald', 'Arial Narrow', sans-serif; }
+.script .content { font: 400 42px/1.25 'Great Vibes', 'Marck Script', cursive; }
+.script.small .content { font-size: 28px; }
+.script.huge .content { font-size: 70px; }
+.serif-head .content { font: 700 62px/1.15 'Playfair Display', Georgia, serif; }
+.serif-head.mid .content { font-size: 40px; line-height: 1.22; }
+.serif-italic .content { font: italic 400 36px/1.2 'Playfair Display', Georgia, serif; }
+.serif-caps .content { font: 700 20px/1.3 'Playfair Display', Georgia, serif; letter-spacing: .02em; }
+.thin-head .content { font: 400 52px/1.2 'Oranienbaum', 'Cormorant Garamond', serif; }
+.bignum .content { font: 400 62px/1.15 'Playfair Display', serif; }
+.hugenum .content { font: 700 128px/1.05 'Playfair Display', serif; }
+.quote .content { font: italic 500 30px/1.25 'Cormorant Garamond', Georgia, serif; }
+.quotemark .content { font: 700 96px/1 'Playfair Display', serif; color: var(--tan); }
+
+.shape .content { background: var(--ink); }
+.shape.light .content { background: rgba(246,242,236,.7); }
+.shape.soft .content { background: var(--grey); }
+.shape.card .content { background: #fffdfa; border-radius: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+.art svg { display: block; width: 100%; height: 100%; }
+.art.skymap .content { border-radius: 50%; }
+
+.photo .content { background: var(--grey); position: relative; }
+.photo.round .content { border-radius: 12px; }
+.photo.tilt .content { transform: rotate(-4deg); box-shadow: 0 8px 18px rgba(0,0,0,.2); border: 7px solid #fff; border-radius: 4px; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.photo.bw img { filter: grayscale(1) contrast(1.05); }
+.photo .hint { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px; text-align: center; color: #4d4641; font-size: 14px; line-height: 1.35; }
+.photo .hint b { font-size: 12px; background: #fff; border-radius: 20px; padding: 3px 10px; }
+.photo.cover .content { background: linear-gradient(#e8e5e1, #cdc8c2); }
+.photo.cover .hint { justify-content: center; padding: 0 130px; }
+.photo.full .hint, .photo.bw .hint { padding: 12px 60px; }
+.photo.bw.round .hint { padding: 12px; }
+
+/* ───── панели ───── */
+.bar, .tools { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 10px; }
+.bar { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+button { font: 600 13px 'Golos Text', 'Segoe UI', sans-serif; color: var(--ink); background: #fbfaf8; border: 0; border-radius: 22px; min-height: 40px; min-width: 40px; padding: 0 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible { outline: 3px solid #e2a8ad; outline-offset: 2px; }
+button[aria-pressed='true']#edit { background: var(--wine); color: #fff; }
+.bar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#sound .off, #sound[aria-pressed='false'] .on { display: none; }
+#sound[aria-pressed='false'] .off { display: inline; }
+#counter { min-width: 96px; text-align: center; color: #fbfaf8; font-size: 14px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tools { background: rgba(0,0,0,.28); }
+.tools[hidden] { display: none; }
+.tools button { min-height: 34px; padding: 0 11px; font-size: 12px; }
+#status { color: #e9e2da; font-size: 12px; width: 100%; text-align: center; min-height: 16px; }
+body[data-view] #edit { display: none; }
+
+/* ───── режим правки ───── */
+.editing .el.text:hover, .editing .el.photo:hover, .editing .el.art:hover { outline: 1.5px dashed #3b82c4; }
+.editing .el.shape { pointer-events: none; }
+.editing .el.photo .content { cursor: pointer; }
+.editing .el.photo.filled .content { cursor: move; touch-action: none; }
+.editing .el.text .content { cursor: text; user-select: text; }
+.editing .el.selected { outline: 2px solid #1672d6 !important; }
+.editing .el.dropping { outline: 4px solid #1672d6 !important; }
+.handle { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: #1672d6; border: 3px solid #fff; z-index: 25; touch-action: none; display: grid; place-items: center; color: #fff; font: 700 15px/1 sans-serif; user-select: none; }
+.handle.move { left: -4px; top: -4px; cursor: move; }
+.handle.size { right: -4px; bottom: -4px; cursor: nwse-resize; }
+.el.thin-el .handle.move { top: -26px; }
+.el.thin-el .handle.size { bottom: -26px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* текст «печатной машинкой», как в примерах поздравлений */
+.type .content { font: 400 14px/1.4 'PT Mono', 'Courier New', monospace; }
+/* вырванные газетные страницы размыты, чтобы не спорили с названием */
+.news .content { filter: blur(1.6px); opacity: .8; }
+.art img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.photo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.video-sound { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 2; min-height: 36px; font-size: 13px; white-space: nowrap; background: rgba(255,255,255,.9); }
+.editing .video-sound { display: none; }
+
+/* надписи на обложке читаются на любом фото: белые с мягкой тенью */
+.cover-page .coverline .content, .cover-page .coverline-small .content, .cover-page .covername .content, .cover-page .letters .content, .cover-page .edition .content {
+  color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 12px rgba(0,0,0,.75);
+}
+.cover-page .photo.cover.filled .content::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent 55%, rgba(0,0,0,.55)); }
+.photo.tilt.right-tilt .content { transform: rotate(4deg); }
+.type.large .content { font-size: 16px; line-height: 1.6; }
+.last-words .content { font: 500 25px/1.4 'Cormorant Garamond', 'Playfair Display', Georgia, serif; font-style: italic; }
+
+/* внизу задней обложки фото затемнено, поэтому логотип белый */
+.cover-page .small-vogue .content, .cover-page .didone-light:not(.right) .content { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+
+/* на обеих обложках любое фото чёрно-белое, в том числе добавленное через «+ Фото» */
+.cover-page .photo img { filter: grayscale(1) contrast(1.05); }
+
+/* страница знака: описание и пункты набраны одинаково */
+.body.sign .content { font-size: 17px; line-height: 1.35; }
+
+/* вопросы интервью выделяются цветом и жирным */
+.qa b { color: var(--wine); font-weight: 800; }
+
+/* разворот «вместо заключения» */
+.art.wine .content { color: var(--wine); }
+.art.cream .content { color: #e9dfd0; }
+.art.border .content { opacity: .55; }
+.last-words b { display: block; font: 400 42px/1.25 'Great Vibes', 'Marck Script', cursive; text-transform: lowercase; margin-bottom: 8px; }
